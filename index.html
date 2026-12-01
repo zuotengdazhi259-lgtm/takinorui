@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ff5fa8">
+<title>FRUITS ZIPPER曲ガチャ</title>
+<style>
+:root{--pink:#ff5da8;--violet:#9b72ff;--ink:#49253f;--gold:#ffcf5a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;background:radial-gradient(ellipse at 50% -10%,#fff 0,#ffe3f1 36%,#f7eaff 75%,#e9e5ff 100%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;background-image:radial-gradient(#fff 1.3px,transparent 1.3px);background-size:26px 26px;mask-image:linear-gradient(#000,transparent 75%)}
+main{max-width:960px;margin:auto;padding:22px 15px 48px;position:relative}
+.hero{text-align:center;padding:24px 8px 18px}
+.logo{display:inline-block;font-size:.78rem;letter-spacing:.24em;font-weight:900;color:#bd5594;background:#fff9;padding:7px 15px;border:1px solid #fff;border-radius:99px}
+h1{font-size:clamp(2rem,7vw,3.6rem);line-height:1.15;margin:13px 0 8px;color:#e44791;text-shadow:0 3px #fff,0 7px 20px #e4479140}
+.sub{margin:0;color:#815c7b;font-weight:700}
+.panel{background:#ffffffd9;border:1px solid #fff;border-radius:26px;padding:clamp(16px,4vw,25px);box-shadow:0 16px 45px #a94c7b1c, inset 0 1px #fff;margin:17px 0;backdrop-filter:blur(8px)}
+.controls{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+button{border:0;border-radius:999px;padding:14px 25px;font-weight:900;font-size:1rem;cursor:pointer;color:white;background:linear-gradient(115deg,#ff62a8,#ad79f4);box-shadow:0 7px 18px #d95c9a45;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.05);transform:translateY(-2px)}
+button:active{transform:scale(.97)}
+button.secondary{background:#f5eaf4;color:#76546f;box-shadow:none}
+.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:9px;margin-top:12px}
+.rate{padding:11px 7px;border-radius:15px;background:linear-gradient(145deg,#fff,#fff0f7);border:1px solid #f7d8e8;text-align:center;font-size:.88rem}
+.rate b{display:block;font-size:1.13rem}
+#results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:13px}
+.card{position:relative;overflow:hidden;border-radius:20px;padding:17px;background:#fff;border:2px solid #ead9e9;min-height:126px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 20px #6e416019;animation:cardIn .65s cubic-bezier(.2,1.4,.4,1) both}
+.card:after{content:"";position:absolute;inset:-70% -30%;background:linear-gradient(110deg,transparent 42%,#ffffffb8 50%,transparent 58%);transform:translateX(-120%);animation:shine 1.2s .35s ease-out}
+.card .rarity{font-size:.82rem;font-weight:1000;letter-spacing:.13em}
+.card .name{font-size:1.08rem;font-weight:900;margin-top:12px;overflow-wrap:anywhere;line-height:1.5}
+.UR{border-color:#f2bd35;background:linear-gradient(140deg,#fff1ae,#fffdf4 55%,#ffe4a0);box-shadow:0 0 0 3px #ffe8a0,0 0 28px #ffc83d80}
+.SSSR{border-color:#d16bff;background:linear-gradient(140deg,#f3d6ff,#fff 55%,#ead1ff);box-shadow:0 0 25px #c56aff55}
+.SSR{border-color:#62baff;background:linear-gradient(140deg,#dff4ff,#fff 60%,#e5e9ff);box-shadow:0 0 20px #64baff40}
+.SR{border-color:#ff8fba;background:linear-gradient(140deg,#ffe3ef,#fff)}
+.R{border-color:#b8a6e7;background:linear-gradient(140deg,#f0eaff,#fff)}
+.N{border-color:#cbd1d9;background:linear-gradient(140deg,#f1f3f6,#fff)}
+.UR .rarity{color:#a36b00}.SSSR .rarity{color:#9b35c4}.SSR .rarity{color:#2479b8}.SR .rarity{color:#d64e87}.R .rarity{color:#7960bd}.N .rarity{color:#68717c}
+.small{font-size:.83rem;color:#806d80;line-height:1.7}
+.section-title{margin:0 0 14px;font-size:1.25rem}
+#lineup details{border:1px solid #f1dce9;background:#fff9;border-radius:15px;padding:12px 15px;margin:9px 0}
+#lineup summary{font-weight:900;cursor:pointer}
+#lineup .songs{font-size:.88rem;color:#806d80;line-height:1.9;margin-top:8px}
+#stage{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:radial-gradient(circle,#7d3c83ed,#25152fee);opacity:0;visibility:hidden;transition:opacity .25s}
+#stage.active{opacity:1;visibility:visible}
+.stage-inner{text-align:center;color:white;width:min(100%,480px);position:relative}
+.stage-caption{font-weight:900;letter-spacing:.18em;font-size:.9rem;color:#ffe8fa}
+.orb{width:180px;height:180px;margin:28px auto;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#fff 0 5%,#ffe5f5 13%,#ff73bd 45%,#a84cce 75%,#5933a1);box-shadow:0 0 25px #ffb7ed,0 0 75px #dc78ff, inset -12px -15px 25px #54237c66;animation:orbFloat 1.3s ease-in-out infinite}
+.orb:before,.orb:after{content:"✦";position:absolute;color:#fff;font-size:42px;text-shadow:0 0 20px #fff}
+.orb:before{top:5px;right:12px}.orb:after{bottom:12px;left:10px;font-size:27px}
+.orb span{font-size:3.5rem;filter:drop-shadow(0 4px 7px #77306b)}
+#stage.rare-UR .orb{background:radial-gradient(circle at 35% 28%,#fff 0 5%,#fff7bf 14%,#ffd64d 48%,#e88b20 78%);box-shadow:0 0 35px #fff0a5,0 0 100px #ffcf48}
+#stage.rare-SSSR .orb{box-shadow:0 0 35px #f4b5ff,0 0 100px #c76bff}
+#stage.rare-SSR .orb{box-shadow:0 0 35px #a9eaff,0 0 100px #68bfff}
+#stage.shake .orb{animation:shake .55s ease-in-out}
+.stage-result{font-size:1.5rem;font-weight:1000;min-height:2.5em;text-shadow:0 2px 15px #ffb8ed}
+#stage .skip{margin-top:22px;background:#ffffff22;border:1px solid #ffffff88;box-shadow:none}
+.burst{position:fixed;z-index:11;pointer-events:none;left:var(--x);top:var(--y);font-size:var(--s);color:var(--c);animation:burst .9s ease-out forwards}
+footer{text-align:center;color:#927d91;font-size:.8rem;margin-top:25px}
+@keyframes cardIn{from{opacity:0;transform:translateY(28px) scale(.78) rotate(-3deg)}to{opacity:1;transform:none}}
+@keyframes shine{to{transform:translateX(120%)}}
+@keyframes orbFloat{50%{transform:translateY(-9px) scale(1.04)}}
+@keyframes shake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-12px) rotate(-7deg)}40%{transform:translateX(12px) rotate(7deg)}60%{transform:translateX(-8px) rotate(-5deg)}80%{transform:translateX(8px) rotate(5deg)}}
+@keyframes burst{from{opacity:1;transform:translate(0,0) scale(.4) rotate(0)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.5) rotate(160deg)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero"><div class="logo">♡ OFFICIAL FAN MADE GACHA ♡</div><h1>🍓 FRUITS ZIPPER曲ガチャ 🍓</h1><p class="sub">キラキラのステージで、運命の1曲に出会おう！</p></header>
+<section class="panel">
+ <div class="controls"><button id="one">💖 1回ガチャ</button><button id="ten">✨ 10回ガチャ</button><button class="secondary" id="reset">結果をクリア</button></div>
+ <p class="small" style="text-align:center;margin:18px 0 4px">✧ レアリティ別 排出率 ✧</p><div class="rates" id="rates"></div>
+ <p class="small" style="text-align:center;margin:12px 0 0">レアリティ内の楽曲は均等な確率で抽選されます。</p>
+</section>
+<section class="panel"><h2 class="section-title">🎀 ガチャ結果</h2><div id="results"><p class="small">ボタンを押して、キラキラ演出を楽しもう！</p></div></section>
+<section class="panel"><h2 class="section-title">💿 排出ラインナップ</h2><div id="lineup"></div></section>
+<footer>このガチャはファンメイドの非公式シミュレーターです。</footer>
+</main>
+<div id="stage" aria-live="polite"><div class="stage-inner"><div class="stage-caption">✨ SPECIAL LIVE REVEAL ✨</div><div class="orb"><span>🍓</span></div><div class="stage-result" id="stageResult">どきどき…！</div><button class="skip" id="skip">演出をスキップ</button></div></div>
+<script>
+const cards = {"UR": ["君の明るい未来を追いかけて、虹"], "SSSR": ["完璧主義で☆", "skyfeelan", "RADIO GALAXY", "超めでたいソング 〜こんなに幸せでいいのかな？〜", "ぴゅあいんざわーるど", "はちゃめちゃわちゃライフ!", "成長期なので。", "じょい！×３"], "SSR": ["うぇるかむとぅ〜ざ♡ふるっぱー", "世界はキミからはじまる", "ハピチョコ", "CO-個性", "キミコイ", "さん", "ピポパポ", "JAM", "君と目があったとき", "センセーション", "1,2,3,FOOOOUR", "秘密のアティチュード"], "SR": ["うぇるかむとぅ〜ざ♡ふるっぱー", "ふれふるサマー!", "好き、お願い", "Sugarless GiRL", "KawaiiってMagic", "ふるっぱりー！", "ぶちかませよ！", "ふるっぱれーど", "ずっと、ずっと、ずっと！", "スターライト・ヴァルキリー", "ハートのローラーコースター", "ぱーすとめいみー", "Chill out", "Bye-Bye", "月の音", "ぴんきーれっど！", "すーぱーかれんたいむ", "末っ子パラドックス", "Spotlight", "マナカマナカマナ", "天真爛漫", "フルーツバスケット", "BABY I LOVED"], "R": ["NEW KAWAI", "かがみ", "We are Frontier", "Re→TRY & FLYI", "ファミリー・サマー・バケーション", "Going!"], "N": ["わたしの一番かわいいところ", "ぱわーオブらぶ"]};
+const rates = {UR:1, SSSR:3, SSR:10, SR:25, R:35, N:26};
+const order=["UR","SSSR","SSR","SR","R","N"];
+const ratesEl=document.getElementById("rates"),results=document.getElementById("results"),lineup=document.getElementById("lineup");
+const stage=document.getElementById("stage"),stageResult=document.getElementById("stageResult");
+let pendingTimer=null,skipReveal=null;
+for(const r of order){const d=document.createElement("div");d.className="rate";d.innerHTML=`<b>${r}</b>${rates[r]}%`;ratesEl.append(d)}
+for(const r of order){const section=document.createElement("details");if(r==="UR"||r==="SSSR")section.open=true;const summary=document.createElement("summary");summary.textContent=`${r}（${rates[r]}%）`;const songs=document.createElement("div");songs.className="songs";songs.textContent=cards[r].join(" ・ ");section.append(summary,songs);lineup.append(section)}
+function draw(){let n=Math.random()*100,rarity="N";for(const r of order){n-=rates[r];if(n<0){rarity=r;break}}const list=cards[rarity];return{rarity,name:list[Math.floor(Math.random()*list.length)]}}
+function sparkle(count=28){const symbols=["✦","✧","♡","✨","★"];for(let i=0;i<count;i++){const s=document.createElement("span");s.className="burst";s.textContent=symbols[Math.floor(Math.random()*symbols.length)];s.style.setProperty("--x",Math.random()*100+"vw");s.style.setProperty("--y",Math.random()*85+"vh");s.style.setProperty("--dx",(Math.random()-.5)*180+"px");s.style.setProperty("--dy",(Math.random()-.5)*180+"px");s.style.setProperty("--s",(14+Math.random()*22)+"px");s.style.setProperty("--c",["#fff1a8","#ffc5ec","#c8eaff","#fff"][i%4]);document.body.append(s);setTimeout(()=>s.remove(),1000)}}
+function makeCard(c,i){const el=document.createElement("article");el.className=`card ${c.rarity}`;el.style.animationDelay=(i*.09)+"s";const tag=document.createElement("div");tag.className="rarity";tag.textContent="✧ "+c.rarity+" ✧";const name=document.createElement("div");name.className="name";name.textContent=c.name;el.append(tag,name);return el}
+function closeStage(){if(pendingTimer)clearTimeout(pendingTimer);stage.classList.remove("active","shake","rare-UR","rare-SSSR","rare-SSR");if(skipReveal){skipReveal();skipReveal=null}}
+function reveal(draws){closeStage();let i=0;function next(){if(i>=draws.length){stage.classList.remove("active");return}const c=draws[i];stage.classList.remove("rare-UR","rare-SSSR","rare-SSR","shake");stage.classList.add("active","rare-"+c.rarity);stageResult.textContent="運命の1曲は…？";void stage.offsetWidth;stage.classList.add("shake");sparkle(c.rarity==="UR"?55:c.rarity==="SSSR"?42:25);const delay=c.rarity==="UR"?1450:c.rarity==="SSSR"?1250:900;pendingTimer=setTimeout(()=>{stageResult.textContent=c.rarity+" ✨ "+c.name; sparkle(c.rarity==="UR"?65:32);pendingTimer=setTimeout(()=>{stage.classList.remove("active");i++;pendingTimer=setTimeout(next,180)},850)},delay)}next()}
+function show(count){const draws=Array.from({length:count},draw);results.innerHTML="";draws.forEach((c,i)=>results.append(makeCard(c,i)));reveal(draws)}
+document.getElementById("one").addEventListener("click",()=>show(1));
+document.getElementById("ten").addEventListener("click",()=>show(10));
+document.getElementById("reset").addEventListener("click",()=>{closeStage();results.innerHTML='<p class="small">ボタンを押して、キラキラ演出を楽しもう！</p>'});
+document.getElementById("skip").addEventListener("click",()=>{closeStage()});
+</script>
+</body></html>
